@@ -42,7 +42,18 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 </div></header>
 
 <main class="wrap">
+<style>
+#mvp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:18px 0 0}
+#mvp:empty{display:none}
+#mvp div{border-radius:16px;padding:10px 16px;color:#fff}
+#mvp .m{background:var(--ok)}#mvp .w{background:var(--ng)}
+#mvp small{display:block;font-size:13px;opacity:.9}
+#mvp b{font:400 26px/1.15 "Dela Gothic One",sans-serif}
+.bd{display:inline-block;font:700 11px/1 "Zen Maru Gothic",sans-serif;padding:4px 8px;border-radius:99px;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.bd.good{background:light-dark(#dfe6ff,#28337a);color:var(--ok)}.bd.gold{background:#ffd23f;color:#3a2a00}.bd.bad{background:light-dark(#ffe1dc,#5a1f17);color:var(--ng)}
+</style>
 <div id="note" role="status"></div>
+<div id="mvp"></div>
 
 <style>
 .datebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
@@ -78,7 +89,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 .bnav span{flex:1;text-align:center;font-weight:700}
 table.cal{border-collapse:separate;border-spacing:3px;font-size:14px}
 .cal th{font-weight:500;color:var(--sub);font-size:12px;padding:2px;white-space:nowrap}
-.cal th.who{text-align:left;min-width:120px;max-width:170px;position:sticky;left:0;background:var(--bg);color:var(--ink);font-size:14px;white-space:normal}
+.cal th.who{text-align:left;min-width:120px;max-width:170px;position:sticky;left:0;z-index:2;box-shadow:6px 0 6px -4px rgb(0 0 0/.15);background:var(--bg);color:var(--ink);font-size:14px;white-space:normal}
 .cal th.who small{display:block;color:var(--sub);font-size:12px}
 .cal th.today{color:var(--acc);font-weight:700}
 .cal td{padding:0}
@@ -110,6 +121,18 @@ table.cal{border-collapse:separate;border-spacing:3px;font-size:14px}
 <h2>連続達成ランキング</h2>
 <p class="muted">今日の分が未記録なら昨日から数えます。未記録の日は連続が途切れます。</p>
 <div id="rlist"></div>
+<style>
+.fine{margin:8px 0 24px}
+.fine .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1.5px solid var(--line)}
+.fine .yen{font:400 22px/1 "Dela Gothic One",sans-serif;color:var(--ng);text-align:right;min-width:90px}
+.fine .yen.zero{color:var(--sub)}
+.pot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:14px 18px;border-radius:16px;background:var(--band);color:#fff}
+.pot b{font:400 32px/1 "Dela Gothic One",sans-serif}
+</style>
+<h2>罰金</h2>
+<p class="muted" id="fnote"></p>
+<div class="bnav"><button id="mprev">◀ 前の月</button><span id="mlabel"></span><button id="mnext">次の月 ▶</button></div>
+<div class="fine" id="flist"></div>
 </section>
 
 <style>
@@ -125,6 +148,9 @@ table.cal{border-collapse:separate;border-spacing:3px;font-size:14px}
 <h2>自分の名前</h2>
 <div class="form"><label for="nick">みんなに見える名前</label>
 <div style="display:flex;gap:8px"><input id="nick" maxlength="20" style="flex:1"><button id="nsave" class="go">保存</button></div></div>
+<h2>罰金の設定（みんな共通）</h2>
+<div class="form"><label for="fineIn">×1回あたりの罰金（円）</label>
+<div style="display:flex;gap:8px"><input id="fineIn" type="number" min="0" step="10" inputmode="numeric" style="flex:1"><button id="fsave" class="go">保存</button></div></div>
 <h2>目標を追加</h2>
 <div class="form">
 <label for="gtitle">ガマンすること</label>
@@ -174,6 +200,17 @@ table.cal{border-collapse:separate;border-spacing:3px;font-size:14px}
 <div style="display:flex;gap:8px;margin-top:6px"><input id="pnew" maxlength="20" placeholder="例：坂井" style="flex:1"><button id="padd" class="go">登録</button></div>
 <div style="text-align:right;margin-top:12px"><button id="pclose">あとで</button></div>
 </div></div>
+<style>
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+#fx i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{top:110%;transform:translateX(60px) rotate(720deg)}}
+#fx b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:color-mix(in srgb,var(--bg) 72%,transparent);font:400 clamp(44px,12vw,88px)/1.1 "Dela Gothic One",sans-serif;color:var(--ng);animation:pop 1.6s ease forwards}
+#fx b small{display:block;font:700 20px "Zen Maru Gothic",sans-serif;color:var(--ink);margin-top:10px}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.12)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+</style>
+<div id="fx" aria-hidden="true"></div>
 <div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -205,7 +242,8 @@ const PRESETS=['禁酒','禁煙','ラーメン断ち','間食なし','甘いも�
 const STAMPS=['えらい！','ドンマイ','おい！','明日から！','見てるぞ','その調子'];
 
 const S={me:null,canWrite:true,goals:new Map(),logs:new Map(),cms:new Map(),members:new Map(),names:{},sel:today(),end:today(),open:null};
-let db=null,user=null,dirtyMine=false,armed=null,lastEnd=null;
+let db=null,user=null,dirtyMine=false,armed=null,lastEnd=null,fxT;
+S.cfg=null;S.month=today().slice(0,7);
 
 const note=t=>{const n=$('#note');n.textContent=t||'';n.style.display=t?'block':'none'};
 let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2200)};
@@ -225,7 +263,7 @@ const tabs=['kiroku','minna','rank','settei'];
 const route=()=>{const h=location.hash.slice(1);const t=tabs.includes(h)?h:'kiroku';
   document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.id!==t);
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t))};
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',()=>{route();if(location.hash==='#minna'){const sc=document.querySelector('#cal').parentElement;requestAnimationFrame(()=>sc.scrollLeft=sc.scrollWidth)}});route();
 
 /* ---- record tab ---- */
 const renderMine=()=>{
@@ -239,15 +277,16 @@ const renderMine=()=>{
   $('#mine').innerHTML=mine.map(g=>{
     if(g.start>d)return `<div class="goal"><h3>${esc(g.title)}</h3><div class="muted">${esc(fmt(g.start))}から開始</div></div>`;
     const l=S.logs.get(logKey(g.id,d));const ok=l?l.ok:null;
-    return `<div class="goal" data-g="${esc(g.id)}"><h3>${esc(g.title)}</h3><div class="muted">${esc(fmt(g.start))}から ・ 連続${streak(g).cur}日</div>
+    return `<div class="goal" data-g="${esc(g.id)}"><h3>${esc(g.title)}</h3><div class="muted">${esc(fmt(g.start))}から ・ 連続${streak(g).cur}日${bdg(g)}</div>
     <div class="st"><button class="o" data-s="1" aria-pressed="${ok===true}"><b>○</b>守れた</button><button class="x" data-s="0" aria-pressed="${ok===false}"><b>×</b>やっちゃった</button></div>
     <input class="mm" maxlength="80" placeholder="${l?'ひとことメモ（例：付き合いで1杯）':'○か×を選ぶとメモが書けます'}" value="${esc(l?.memo||'')}" ${l?'':'disabled'} aria-label="ひとことメモ"></div>`}).join('');
 };
 $('#mine').addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b||!need())return;
   const g=b.closest('.goal').dataset.g,d=S.sel,k=logKey(g,d),ok=b.dataset.s==='1',cur=S.logs.get(k);
   const ref=db.doc('logs/'+k);
-  if(cur&&cur.ok===ok)w(ref.path,()=>ref.delete());
-  else w(ref.path,()=>ref.set({goal:g,owner:S.me,date:d,ok,memo:cur?.memo||'',at:Date.now()}))});
+  if(cur&&cur.ok===ok){w(ref.path,()=>ref.delete());return}
+  w(ref.path,()=>ref.set({goal:g,owner:S.me,date:d,ok,memo:cur?.memo||'',at:Date.now()}));
+  if(ok)fxOk();else fxNg()});
 $('#mine').addEventListener('change',e=>{const i=e.target.closest('.mm');if(!i||!need())return;
   const k=logKey(i.closest('.goal').dataset.g,S.sel),cur=S.logs.get(k);if(!cur)return;
   const v=i.value.trim();if(v===(cur.memo||''))return;const ref=db.doc('logs/'+k);w(ref.path,()=>ref.update({memo:v}))});
@@ -277,7 +316,7 @@ const renderBoard=()=>{
   const rows=goalsSorted().filter(g=>g.start<=S.end);
   if(!rows.length){$('#cal').innerHTML='<tr><td class="muted" style="padding:16px">この期間の目標はまだありません。</td></tr>';lastEnd=null;return}
   $('#cal').innerHTML='<tr><th class="who"></th>'+days.map(d=>{const x=parse(d);return `<th class="${d===t?'today':''}">${x.getMonth()+1}/${x.getDate()}<br>${WD[x.getDay()]}</th>`}).join('')+'</tr>'+
-  rows.map(g=>`<tr><th class="who">${esc(nm(g.owner))}<small>${esc(g.title)}</small></th>`+days.map(d=>{
+  rows.map(g=>`<tr><th class="who">${esc(nm(g.owner))}${bdg(g)}<small>${esc(g.title)}</small></th>`+days.map(d=>{
     if(d<g.start)return '<td><button class="pre" tabindex="-1" aria-hidden="true">–</button></td>';
     const k=logKey(g.id,d),l=S.logs.get(k),c=S.cms.get(k)?.length||0;
     const cls=l?(l.ok?'o':'x'):'',lab=l?(l.ok?'○':'×'):'';
@@ -313,7 +352,7 @@ $('#clist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');
 const renderRank=()=>{
   const t=today(),rs=goalsSorted().filter(g=>g.start<=t).map(g=>({g,s:streak(g)})).sort((a,b)=>b.s.cur-a.s.cur||b.s.best-a.s.best||b.s.rate-a.s.rate);
   if(!rs.length){$('#rlist').innerHTML='<div class="empty">目標が追加されるとここに並びます。</div>';return}
-  $('#rlist').innerHTML=rs.map((r,i)=>`<div class="rk"><div class="n">${i+1}</div><div><b>${esc(nm(r.g.owner))}</b> <span class="muted">${esc(r.g.title)}</span></div><div class="s">${r.s.cur}<small>日連続</small></div>
+  $('#rlist').innerHTML=rs.map((r,i)=>`<div class="rk"><div class="n">${i+1}</div><div><b>${esc(nm(r.g.owner))}</b> <span class="muted">${esc(r.g.title)}</span>${bdg(r.g)}</div><div class="s">${r.s.cur}<small>日連続</small></div>
   <div class="bar"><span style="width:${Math.round(r.s.rate*100)}%"></span></div><div class="meta">最長 ${r.s.best}日 ・ 達成率 ${Math.round(r.s.rate*100)}%（${r.s.okN}/${r.s.days}日、開始日から）</div></div>`).join('');
 };
 
@@ -326,6 +365,7 @@ $('#gadd').onclick=()=>{const t=$('#gtitle').value.trim(),s=$('#gstart').value||
 $('#nsave').onclick=()=>{if(!need())return;const v=$('#nick').value.trim();if(!v){toast('名前を入れてね');return}const ref=db.doc('members/'+S.me);w(ref.path,()=>ref.update({name:v})).then(()=>toast('保存しました'))};
 const renderSet=()=>{
   if(document.activeElement!==$('#nick'))$('#nick').value=S.members.get(S.me)?.name||'';
+  if(document.activeElement!==$('#fineIn'))$('#fineIn').value=fine();
   $('#whoami').textContent=S.me&&S.members.has(S.me)?'｜'+nm(S.me)+'として記録中':'';
   const mine=goalsSorted().filter(g=>g.owner===S.me);
   $('#mygoals').innerHTML=mine.length?mine.map(g=>`<div class="my"><div><b>${esc(g.title)}</b><div class="muted">${esc(fmt(g.start))}から ・ 連続${streak(g).cur}日</div></div><button class="del${armed===g.id?' armed':''}" data-del="${esc(g.id)}">${armed===g.id?'本当に削除':'削除'}</button></div>`).join(''):'<div class="muted">まだありません</div>';
@@ -338,7 +378,65 @@ $('#mygoals').addEventListener('click',async e=>{const b=e.target.closest('[data
   toast('削除しました')});
 
 /* ---- render all ---- */
-function renderAll(){renderMine();renderBoard();renderRank();renderSet();if(S.open)renderSheet()}
+/* ---- badges ---- */
+function badge(g){
+  const t=today();let d=S.logs.has(logKey(g.id,t))?t:addD(t,-1),x=0;
+  while(d>=g.start){const l=S.logs.get(logKey(g.id,d));if(l&&l.ok===false){x++;d=addD(d,-1)}else break}
+  if(x>=3)return['常連さん','bad'];if(x>=2)return['またか','bad'];
+  const c=streak(g).cur;
+  return c>=100?['神','gold']:c>=30?['仙人','gold']:c>=14?['修行僧','good']:c>=7?['鉄の意志','good']:c>=3?['三日坊主突破','good']:null}
+const bdg=g=>{const b=badge(g);return b?`<span class="bd ${b[1]}">${esc(b[0])}</span>`:''};
+
+/* ---- weekly MVP / worst ---- */
+function weekly(){
+  const t=parse(today()),dow=(t.getDay()+6)%7,mon=new Date(t);mon.setDate(t.getDate()-dow-7);
+  const a=ymd(mon),b=addD(a,6),per=new Map();
+  for(const g of S.goals.values()){if(!S.members.has(g.owner))continue;
+    for(let d=a;d<=b;d=addD(d,1)){if(d<g.start)continue;
+      const p=per.get(g.owner)||{ok:0,ng:0,n:0};p.n++;const l=S.logs.get(logKey(g.id,d));if(l)l.ok?p.ok++:p.ng++;per.set(g.owner,p)}}
+  const arr=[...per.entries()].filter(x=>x[1].n>0);
+  const mvp=arr.filter(x=>x[1].ok>0).sort((x,y)=>y[1].ok/y[1].n-x[1].ok/x[1].n||y[1].ok-x[1].ok)[0];
+  const worst=arr.filter(x=>x[1].ng>0&&(!mvp||x[0]!==mvp[0])).sort((x,y)=>y[1].ng-x[1].ng||x[1].ok/x[1].n-y[1].ok/y[1].n)[0];
+  return{a,b,mvp,worst}}
+const renderMvp=()=>{const r=weekly();let h='';
+  const rng=fmt(r.a)+'〜'+fmt(r.b);
+  if(r.mvp)h+=`<div class="m"><small>先週のMVP（${rng}）</small><b>${esc(nm(r.mvp[0]))}</b> <small>${r.mvp[1].ok}/${r.mvp[1].n}日守った</small></div>`;
+  if(r.worst)h+=`<div class="w"><small>先週のワースト</small><b>${esc(nm(r.worst[0]))}</b> <small>×${r.worst[1].ng}回 ・ 罰金${(r.worst[1].ng*fine()).toLocaleString()}円</small></div>`;
+  $('#mvp').innerHTML=h};
+
+/* ---- fines ---- */
+const fine=()=>{const v=Number(S.cfg?.fine);return Number.isFinite(v)&&v>=0?v:100};
+const addM=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const renderFine=()=>{
+  const m=S.month,f=fine(),cnt=new Map();
+  for(const g of S.goals.values())if(S.members.has(g.owner))cnt.set(g.owner,cnt.get(g.owner)||0);
+  for(const l of S.logs.values())if(l.ok===false&&String(l.date||'').startsWith(m)&&S.goals.has(l.goal)&&cnt.has(l.owner))cnt.set(l.owner,cnt.get(l.owner)+1);
+  $('#mlabel').textContent=m.slice(0,4)+'年'+(+m.slice(5))+'月';$('#mnext').disabled=m>=today().slice(0,7);
+  $('#fnote').textContent='×1回 '+f.toLocaleString()+'円。月ごとに集計。貯まったお金の使い道はみんなで決めてね。';
+  const rows=[...cnt.entries()].sort((a,b)=>b[1]-a[1]);
+  if(!rows.length){$('#flist').innerHTML='<div class="muted">まだ誰もいません</div>';return}
+  const tot=rows.reduce((s,r)=>s+r[1],0)*f;
+  $('#flist').innerHTML=rows.map(([o,n])=>`<div class="row"><b>${esc(nm(o))}</b><span class="muted">×${n}回</span><span class="yen${n?'':' zero'}">${(n*f).toLocaleString()}円</span></div>`).join('')+
+    `<div class="pot"><span>今月の罰金ポット</span><b>${tot.toLocaleString()}円</b></div>`};
+$('#mprev').onclick=()=>{S.month=addM(S.month,-1);renderFine()};
+$('#mnext').onclick=()=>{const n=addM(S.month,1);S.month=n>today().slice(0,7)?today().slice(0,7):n;renderFine()};
+$('#fsave').onclick=()=>{if(!need())return;const v=Math.round(Number($('#fineIn').value));if(!Number.isFinite(v)||v<0){toast('0以上の数字を入れてね');return}
+  const ref=db.doc('members/_config');w(ref.path,()=>ref.set({fine:v})).then(()=>toast('罰金を'+v.toLocaleString()+'円にしました'))};
+
+/* ---- effects ---- */
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clearFx=()=>{clearTimeout(fxT);fxT=setTimeout(()=>{$('#fx').innerHTML=''},2600)};
+function fxOk(){if(calm()){toast('えらい！');return}
+  const c=['#2447c4','#ff6a4d','#ffd23f','#3ec1a5','#8fa6ff'];let h='';
+  for(let i=0;i<70;i++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${c[i%5]};animation-delay:${(Math.random()*.35).toFixed(2)}s;animation-duration:${(1.3+Math.random()*1.1).toFixed(2)}s"></i>`;
+  $('#fx').innerHTML=h;clearFx()}
+const NG=['あ〜あ','やっちゃったね','明日から本気','みんな見てるよ','知ってた'];
+function fxNg(){const msg=NG[Math.floor(Math.random()*NG.length)],y=fine().toLocaleString();
+  if(calm()){toast(msg+' 罰金+'+y+'円');return}
+  $('#fx').innerHTML=`<b>${esc(msg)}<small>罰金 +${esc(y)}円</small></b>`;
+  const m=document.querySelector('main');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');clearFx()}
+
+function renderAll(){renderMvp();renderMine();renderBoard();renderRank();renderFine();renderSet();if(S.open)renderSheet()}
 renderAll();
 
 /* ---- who am I ---- */
@@ -368,7 +466,7 @@ $('#pnew').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('
     e=>{clearTimeout(timer);note('データの読み込みに失敗しました（'+(e&&e.code||'error')+'）。Firebaseのルールを確認してね。')});
   sub('goals',s=>{S.goals=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]))});
   sub('logs',s=>{S.logs=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]))});
-  sub('members',s=>{S.members=new Map(s.docs.map(d=>[d.id,d.data()]))});
+  sub('members',s=>{const m=new Map();S.cfg=null;s.docs.forEach(d=>{if(d.id==='_config')S.cfg=d.data();else m.set(d.id,d.data())});S.members=m});
   sub('comments',s=>{const m=new Map();s.docs.forEach(d=>{const c={...d.data(),id:d.id};if(!m.has(c.key))m.set(c.key,[]);m.get(c.key).push(c)});S.cms=m});
 })();
 
