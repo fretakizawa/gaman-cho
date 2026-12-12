@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>みんなのガマン帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11142a);--ink:light-dark(#171a2b,#eceef8);--sub:light-dark(#5b6080,#a3a8c8);--band:light-dark(#26337a,#1a2361);--acc:#ff6a4d;--ok:light-dark(#2447c4,#8fa6ff);--ng:light-dark(#d7341f,#ff7a63);--mut:light-dark(#eef0f7,#21264a);--line:light-dark(#d9dceb,#2e3456);--card:light-dark(#fff,#181c38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:12px;border:1.5px solid var(--line);background:var(--card);min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+h2{font:700 22px/1.2 "Zen Maru Gothic",sans-serif;margin:28px 0 12px}
+.muted{color:var(--sub);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:22px 0 0}
+header h1{font:400 clamp(32px,7vw,48px)/1.05 "Dela Gothic One",sans-serif;margin:0}
+header p{margin:6px 0 16px;color:#c9cff5;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#dfe3ff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+#note{display:none;margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--mut);font-size:14px}
+</style>
+<header><div class="wrap">
+<h1>みんなのガマン帳</h1>
+<p>それぞれのガマンを、みんなで見張る。 <span id="whoami"></span> <button id="who" style="min-height:32px;font-size:13px;padding:0 10px;background:transparent;color:#fff;border-color:#8590d0">名前を切り替え</button></p>
+<nav id="nav">
+<a href="#kiroku">きょうの記録</a><a href="#minna">みんなの表</a><a href="#rank">ランキング</a><a href="#settei">目標の設定</a>
+</nav>
+</div></header>
+
+<main class="wrap">
+<div id="note" role="status"></div>
+
+<style>
+.datebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
+.datebar .big{font:400 clamp(28px,6vw,40px)/1.05 "Dela Gothic One",sans-serif;flex:1 1 auto;text-align:center}
+.datebar button{font-size:20px;width:48px;padding:0}
+.datebar .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.goal{border:2px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;background:var(--card)}
+.goal h3{margin:0 0 4px;font-size:20px}
+.goal .st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0}
+.goal .st button{min-height:72px;font-size:18px;font-weight:700;border-width:2px}
+.goal .st .o[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.goal .st .x[aria-pressed=true]{background:var(--ng);border-color:var(--ng);color:#fff}
+.goal .st b{display:block;font:400 30px/1 "Dela Gothic One",sans-serif}
+.goal input{width:100%}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:18px;text-align:center;color:var(--sub);margin:16px 0}
+</style>
+<section id="kiroku" data-tab>
+<div class="datebar">
+<button id="prev" aria-label="前の日">◀</button>
+<div class="big" id="dlabel"></div>
+<button id="next" aria-label="次の日">▶</button>
+<div class="row"><input type="date" id="dpick" aria-label="日付を選ぶ"><button id="dtoday">今日</button></div>
+</div>
+<div id="mine"></div>
+</section>
+
+<style>
+.todo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0;padding:14px 16px;border-radius:16px;background:var(--mut)}
+.todo strong{margin-right:4px}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;font-size:14px}
+.chip.ok{background:var(--ok)}
+.bnav{display:flex;gap:8px;align-items:center;margin:8px 0}
+.bnav span{flex:1;text-align:center;font-weight:700}
+table.cal{border-collapse:separate;border-spacing:3px;font-size:14px}
+.cal th{font-weight:500;color:var(--sub);font-size:12px;padding:2px;white-space:nowrap}
+.cal th.who{text-align:left;min-width:120px;max-width:170px;position:sticky;left:0;background:var(--bg);color:var(--ink);font-size:14px;white-space:normal}
+.cal th.who small{display:block;color:var(--sub);font-size:12px}
+.cal th.today{color:var(--acc);font-weight:700}
+.cal td{padding:0}
+.cal td button{width:38px;height:38px;min-height:38px;padding:0;border-radius:10px;border:0;background:var(--mut);font:400 18px/1 "Dela Gothic One",sans-serif;position:relative}
+.cal td button.o{background:var(--ok);color:#fff}
+.cal td button.x{background:var(--ng);color:#fff}
+.cal td button.pre{background:none;color:var(--line);cursor:default}
+.cal td button i{position:absolute;top:2px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--acc);border:1.5px solid var(--bg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:10px 0}
+</style>
+<section id="minna" data-tab hidden>
+<div class="todo" id="todo"></div>
+<div class="bnav"><button id="bprev">◀ 前の週</button><span id="brange"></span><button id="bnext">次の週 ▶</button></div>
+<div class="scroll"><table class="cal" id="cal"></table></div>
+<div class="legend"><span>青＝守れた ／ 赤＝やっちゃった ／ 灰＝未記録</span><span>オレンジの点＝メモかコメントあり</span><span>マスを押すと詳細・コメント</span></div>
+</section>
+
+<style>
+.rk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1.5px solid var(--line)}
+.rk .n{font:400 26px/1 "Dela Gothic One",sans-serif;color:var(--sub);text-align:center}
+.rk:first-child .n{color:var(--acc)}
+.rk .s{font:400 30px/1 "Dela Gothic One",sans-serif;color:var(--ok);text-align:right}
+.rk .s small{font:700 14px "Zen Maru Gothic";margin-left:2px}
+.rk .bar{grid-column:2/4;height:8px;border-radius:9px;background:var(--mut);overflow:hidden}
+.rk .bar span{display:block;height:100%;background:var(--ok)}
+.rk .meta{grid-column:2/4;font-size:13px;color:var(--sub)}
+</style>
+<section id="rank" data-tab hidden>
+<h2>連続達成ランキング</h2>
+<p class="muted">今日の分が未記録なら昨日から数えます。未記録の日は連続が途切れます。</p>
+<div id="rlist"></div>
+</section>
+
+<style>
+.form{display:grid;gap:10px;padding:16px;border-radius:18px;background:var(--mut)}
+.form label{font-weight:700;font-size:14px}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{min-height:36px;border-radius:99px;font-size:14px}
+.go{background:var(--band);color:#fff;border-color:var(--band);font-weight:700}
+.my{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1.5px solid var(--line)}
+.my .del.armed{background:var(--ng);color:#fff;border-color:var(--ng)}
+</style>
+<section id="settei" data-tab hidden>
+<h2>自分の名前</h2>
+<div class="form"><label for="nick">みんなに見える名前</label>
+<div style="display:flex;gap:8px"><input id="nick" maxlength="20" style="flex:1"><button id="nsave" class="go">保存</button></div></div>
+<h2>目標を追加</h2>
+<div class="form">
+<label for="gtitle">ガマンすること</label>
+<div class="presets" id="presets"></div>
+<input id="gtitle" maxlength="30" placeholder="例：禁酒">
+<label for="gstart">開始日</label>
+<input type="date" id="gstart">
+<button id="gadd" class="go">この目標を追加</button>
+</div>
+<h2>自分の目標</h2>
+<div id="mygoals"></div>
+<p class="muted">目標を削除すると、その目標の記録も消えます。</p>
+</section>
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;display:none;background:rgb(0 0 0/.45);z-index:9;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .in{background:var(--bg);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 28px}
+#sheet .hd{display:flex;justify-content:space-between;align-items:start;gap:10px}
+#sheet h3{margin:0;font-size:20px}
+.big2{font:400 40px/1 "Dela Gothic One",sans-serif;margin:12px 0 4px}
+.memo{padding:10px 14px;border-radius:12px;background:var(--mut);margin:8px 0}
+.stamps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}
+.stamps button{min-height:38px;border-radius:99px;font-weight:700;font-size:14px}
+.cm{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cm b{margin-right:6px}.cm .stp{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;font-size:13px}
+.cm button{min-height:30px;font-size:12px;padding:0 8px;margin-left:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;display:none;z-index:10;font-size:14px}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="in">
+<div class="hd"><div><h3 id="shT"></h3><div class="muted" id="shS"></div></div><button id="shX" aria-label="閉じる">✕</button></div>
+<div id="shB"></div>
+<div class="stamps" id="stamps"></div>
+<div style="display:flex;gap:8px"><input id="cin" maxlength="100" placeholder="コメントを書く" style="flex:1"><button id="csend" class="go">送信</button></div>
+<div id="clist" style="margin-top:10px"></div>
+</div></div>
+<style>
+#pick .in h3{margin:0 0 6px;font-size:22px}
+#plist{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#plist button{font-weight:700}
+</style>
+<div id="pick" class="sheetx" role="dialog" aria-modal="true" aria-labelledby="pT" style="position:fixed;inset:0;display:none;background:rgb(0 0 0/.45);z-index:9;align-items:center;justify-content:center;padding:16px"><div class="in" style="background:var(--bg);width:min(480px,100%);border-radius:22px;padding:20px">
+<h3 id="pT">あなたは誰？</h3><div class="muted">この端末で使う名前を選んでね。次からは自動でこの名前になります。</div>
+<div id="plist"></div>
+<label for="pnew" style="font-weight:700;font-size:14px">はじめての人は名前を登録</label>
+<div style="display:flex;gap:8px;margin-top:6px"><input id="pnew" maxlength="20" placeholder="例：坂井" style="flex:1"><button id="padd" class="go">登録</button></div>
+<div style="text-align:right;margin-top:12px"><button id="pclose">あとで</button></div>
+</div></div>
+<div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ▼▼ Firebaseの設定をここに貼る ▼▼ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBBpds0n_pPUIKYEzXWOu1Q2IZFStXw86w",
+  authDomain: "gaman-cho-89554.firebaseapp.com",
+  projectId: "gaman-cho-89554",
+  storageBucket: "gaman-cho-89554.firebasestorage.app",
+  messagingSenderId: "359365973553",
+  appId: "1:359365973553:web:4e17ce0752297319842710"
+};
+/* ▲▲ ここまで ▲▲ */
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const WD='日月火水木金土';
+const fmt=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'};
+const PRESETS=['禁酒','禁煙','ラーメン断ち','間食なし','甘いもの断ち','夜食なし','ギャンブル断ち'];
+const STAMPS=['えらい！','ドンマイ','おい！','明日から！','見てるぞ','その調子'];
+
+const S={me:null,canWrite:true,goals:new Map(),logs:new Map(),cms:new Map(),members:new Map(),names:{},sel:today(),end:today(),open:null};
+let db=null,user=null,dirtyMine=false,armed=null,lastEnd=null;
+
+const note=t=>{const n=$('#note');n.textContent=t||'';n.style.display=t?'block':'none'};
+let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2200)};
+const nm=id=>(S.members.get(id)?.name)||'（削除された人）';
+const goalsSorted=()=>[...S.goals.values()].sort((a,b)=>(a.owner===S.me?-1:0)-(b.owner===S.me?-1:0)||nm(a.owner).localeCompare(nm(b.owner))||(a.created||0)-(b.created||0));
+const logKey=(g,d)=>g+'_'+d;
+
+/* ---- writes: one at a time per doc ---- */
+const q={};
+const w=(path,fn)=>{const p=(q[path]||Promise.resolve()).then(fn).catch(e=>{
+  if(e&&e.code==='permission-denied')toast('書き込みが拒否されました（Firebaseのルールを確認）');
+  else toast('保存できませんでした。もう一度試してね');});q[path]=p;return p};
+const need=()=>{if(!db){toast('共有データに接続できていません');return false}if(!S.me||!S.members.has(S.me)){openPick();return false}return true};
+
+/* ---- tabs ---- */
+const tabs=['kiroku','minna','rank','settei'];
+const route=()=>{const h=location.hash.slice(1);const t=tabs.includes(h)?h:'kiroku';
+  document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.id!==t);
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t))};
+addEventListener('hashchange',route);route();
+
+/* ---- record tab ---- */
+const renderMine=()=>{
+  const a=document.activeElement;if(a&&$('#mine').contains(a)&&a.tagName==='INPUT'){dirtyMine=true;return}
+  dirtyMine=false;
+  const d=S.sel;$('#dlabel').textContent=(d===today()?'今日 ':'')+fmt(d);$('#dpick').value=d;$('#dpick').max=today();
+  $('#next').disabled=d>=today();
+  const mine=goalsSorted().filter(g=>g.owner===S.me);
+  if(!S.me){$('#mine').innerHTML='<div class="empty">まず名前を選んでね。<br><button id="pickBtn" class="go" style="margin-top:10px">名前を選ぶ</button></div>';$('#pickBtn').onclick=openPick;return}
+  if(!mine.length){$('#mine').innerHTML='<div class="empty">まだ目標がありません。<br><a href="#settei">目標の設定</a>から追加してね。</div>';return}
+  $('#mine').innerHTML=mine.map(g=>{
+    if(g.start>d)return `<div class="goal"><h3>${esc(g.title)}</h3><div class="muted">${esc(fmt(g.start))}から開始</div></div>`;
+    const l=S.logs.get(logKey(g.id,d));const ok=l?l.ok:null;
+    return `<div class="goal" data-g="${esc(g.id)}"><h3>${esc(g.title)}</h3><div class="muted">${esc(fmt(g.start))}から ・ 連続${streak(g).cur}日</div>
+    <div class="st"><button class="o" data-s="1" aria-pressed="${ok===true}"><b>○</b>守れた</button><button class="x" data-s="0" aria-pressed="${ok===false}"><b>×</b>やっちゃった</button></div>
+    <input class="mm" maxlength="80" placeholder="${l?'ひとことメモ（例：付き合いで1杯）':'○か×を選ぶとメモが書けます'}" value="${esc(l?.memo||'')}" ${l?'':'disabled'} aria-label="ひとことメモ"></div>`}).join('');
+};
+$('#mine').addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b||!need())return;
+  const g=b.closest('.goal').dataset.g,d=S.sel,k=logKey(g,d),ok=b.dataset.s==='1',cur=S.logs.get(k);
+  const ref=db.doc('logs/'+k);
+  if(cur&&cur.ok===ok)w(ref.path,()=>ref.delete());
+  else w(ref.path,()=>ref.set({goal:g,owner:S.me,date:d,ok,memo:cur?.memo||'',at:Date.now()}))});
+$('#mine').addEventListener('change',e=>{const i=e.target.closest('.mm');if(!i||!need())return;
+  const k=logKey(i.closest('.goal').dataset.g,S.sel),cur=S.logs.get(k);if(!cur)return;
+  const v=i.value.trim();if(v===(cur.memo||''))return;const ref=db.doc('logs/'+k);w(ref.path,()=>ref.update({memo:v}))});
+$('#mine').addEventListener('focusout',()=>setTimeout(()=>{if(dirtyMine)renderMine()},0));
+const setSel=d=>{if(!d)return;S.sel=d>today()?today():d;renderMine()};
+$('#prev').onclick=()=>setSel(addD(S.sel,-1));
+$('#next').onclick=()=>setSel(addD(S.sel,1));
+$('#dtoday').onclick=()=>setSel(today());
+$('#dpick').onchange=e=>setSel(e.target.value);
+
+/* ---- streaks ---- */
+function streak(g){
+  const t=today();let d=S.logs.has(logKey(g.id,t))?t:addD(t,-1),cur=0;
+  while(d>=g.start){const l=S.logs.get(logKey(g.id,d));if(l&&l.ok){cur++;d=addD(d,-1)}else break}
+  let best=0,run=0,okN=0,days=0;
+  for(let x=g.start;x<=t&&days<4000;x=addD(x,1)){days++;const l=S.logs.get(logKey(g.id,x));if(l&&l.ok){run++;okN++;best=Math.max(best,run)}else run=0}
+  return{cur,best,rate:days?okN/days:0,okN,days};
+}
+
+/* ---- board ---- */
+const renderBoard=()=>{
+  const t=today(),gs=goalsSorted().filter(g=>g.start<=t);
+  const miss=[...new Set(gs.filter(g=>!S.logs.has(logKey(g.id,t))).map(g=>g.owner))];
+  $('#todo').innerHTML='<strong>今日まだ記録してない人</strong>'+(gs.length?(miss.length?miss.map(o=>`<span class="chip">${esc(nm(o))}</span>`).join(''):'<span class="chip ok">全員記録済み！</span>'):'<span class="muted">目標がまだありません</span>');
+  const days=[];for(let i=13;i>=0;i--)days.push(addD(S.end,-i));
+  $('#brange').textContent=fmt(days[0])+' 〜 '+fmt(days[13]);$('#bnext').disabled=S.end>=t;
+  const rows=goalsSorted().filter(g=>g.start<=S.end);
+  if(!rows.length){$('#cal').innerHTML='<tr><td class="muted" style="padding:16px">この期間の目標はまだありません。</td></tr>';lastEnd=null;return}
+  $('#cal').innerHTML='<tr><th class="who"></th>'+days.map(d=>{const x=parse(d);return `<th class="${d===t?'today':''}">${x.getMonth()+1}/${x.getDate()}<br>${WD[x.getDay()]}</th>`}).join('')+'</tr>'+
+  rows.map(g=>`<tr><th class="who">${esc(nm(g.owner))}<small>${esc(g.title)}</small></th>`+days.map(d=>{
+    if(d<g.start)return '<td><button class="pre" tabindex="-1" aria-hidden="true">–</button></td>';
+    const k=logKey(g.id,d),l=S.logs.get(k),c=S.cms.get(k)?.length||0;
+    const cls=l?(l.ok?'o':'x'):'',lab=l?(l.ok?'○':'×'):'';
+    return `<td><button class="${cls}" data-g="${esc(g.id)}" data-d="${d}" aria-label="${esc(nm(g.owner))} ${esc(g.title)} ${fmt(d)} ${l?(l.ok?'守れた':'やっちゃった'):'未記録'}">${lab}${(l?.memo||c)?'<i></i>':''}</button></td>`}).join('')+'</tr>').join('');
+  if(lastEnd!==S.end){lastEnd=S.end;const sc=$('#cal').parentElement;requestAnimationFrame(()=>sc.scrollLeft=sc.scrollWidth)}
+};
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;S.open={g:b.dataset.g,d:b.dataset.d};renderSheet();$('#sheet').classList.add('on');$('#shX').focus()});
+$('#bprev').onclick=()=>{S.end=addD(S.end,-7);renderBoard()};
+$('#bnext').onclick=()=>{const n=addD(S.end,7);S.end=n>today()?today():n;renderBoard()};
+
+/* ---- detail sheet ---- */
+const renderSheet=()=>{
+  if(!S.open)return;const g=S.goals.get(S.open.g);if(!g){closeSheet();return}
+  const k=logKey(g.id,S.open.d),l=S.logs.get(k);
+  $('#shT').textContent=nm(g.owner)+'：'+g.title;$('#shS').textContent=fmt(S.open.d);
+  $('#shB').innerHTML=`<div class="big2" style="color:${l?(l.ok?'var(--ok)':'var(--ng)'):'var(--sub)'}">${l?(l.ok?'○ 守れた':'× やっちゃった'):'未記録'}</div>`+(l?.memo?`<div class="memo">${esc(l.memo)}</div>`:'');
+  $('#stamps').innerHTML=STAMPS.map(s=>`<button data-st="${esc(s)}">${esc(s)}</button>`).join('');
+  const cs=(S.cms.get(k)||[]).slice().sort((a,b)=>(a.at||0)-(b.at||0));
+  $('#clist').innerHTML=cs.length?cs.map(c=>`<div class="cm"><b>${esc(nm(c.author))}</b>${c.stamp?`<span class="stp">${esc(c.stamp)}</span> `:''}${esc(c.text||'')}${c.author===S.me?`<button data-del="${esc(c.id)}">消す</button>`:''}</div>`).join(''):'<div class="muted">まだコメントはありません</div>';
+};
+const closeSheet=()=>{S.open=null;$('#sheet').classList.remove('on')};
+$('#shX').onclick=closeSheet;
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open)closeSheet()});
+const postC=(text,stamp)=>{if(!S.open||!need())return;const ref=db.collection('comments').doc();
+  w(ref.path,()=>ref.set({key:logKey(S.open.g,S.open.d),goal:S.open.g,author:S.me,text,stamp,at:Date.now()}))};
+$('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)postC('',b.dataset.st)});
+$('#csend').onclick=()=>{const v=$('#cin').value.trim();if(!v)return;postC(v,'');$('#cin').value=''};
+$('#cin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('#csend').click()});
+$('#clist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||!need())return;const ref=db.doc('comments/'+b.dataset.del);w(ref.path,()=>ref.delete())});
+
+/* ---- ranking ---- */
+const renderRank=()=>{
+  const t=today(),rs=goalsSorted().filter(g=>g.start<=t).map(g=>({g,s:streak(g)})).sort((a,b)=>b.s.cur-a.s.cur||b.s.best-a.s.best||b.s.rate-a.s.rate);
+  if(!rs.length){$('#rlist').innerHTML='<div class="empty">目標が追加されるとここに並びます。</div>';return}
+  $('#rlist').innerHTML=rs.map((r,i)=>`<div class="rk"><div class="n">${i+1}</div><div><b>${esc(nm(r.g.owner))}</b> <span class="muted">${esc(r.g.title)}</span></div><div class="s">${r.s.cur}<small>日連続</small></div>
+  <div class="bar"><span style="width:${Math.round(r.s.rate*100)}%"></span></div><div class="meta">最長 ${r.s.best}日 ・ 達成率 ${Math.round(r.s.rate*100)}%（${r.s.okN}/${r.s.days}日、開始日から）</div></div>`).join('');
+};
+
+/* ---- settings ---- */
+$('#presets').innerHTML=PRESETS.map(p=>`<button data-p="${esc(p)}">${esc(p)}</button>`).join('');
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)$('#gtitle').value=b.dataset.p});
+$('#gstart').value=today();
+$('#gadd').onclick=()=>{const t=$('#gtitle').value.trim(),s=$('#gstart').value||today();if(!t){toast('ガマンすることを入力してね');return}if(!need())return;
+  const ref=db.collection('goals').doc();w(ref.path,()=>ref.set({owner:S.me,title:t,start:s,created:Date.now()})).then(()=>{$('#gtitle').value='';toast('追加しました')})};
+$('#nsave').onclick=()=>{if(!need())return;const v=$('#nick').value.trim();if(!v){toast('名前を入れてね');return}const ref=db.doc('members/'+S.me);w(ref.path,()=>ref.update({name:v})).then(()=>toast('保存しました'))};
+const renderSet=()=>{
+  if(document.activeElement!==$('#nick'))$('#nick').value=S.members.get(S.me)?.name||'';
+  $('#whoami').textContent=S.me&&S.members.has(S.me)?'｜'+nm(S.me)+'として記録中':'';
+  const mine=goalsSorted().filter(g=>g.owner===S.me);
+  $('#mygoals').innerHTML=mine.length?mine.map(g=>`<div class="my"><div><b>${esc(g.title)}</b><div class="muted">${esc(fmt(g.start))}から ・ 連続${streak(g).cur}日</div></div><button class="del${armed===g.id?' armed':''}" data-del="${esc(g.id)}">${armed===g.id?'本当に削除':'削除'}</button></div>`).join(''):'<div class="muted">まだありません</div>';
+};
+$('#mygoals').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b||!need())return;const id=b.dataset.del;
+  if(armed!==id){armed=id;renderSet();setTimeout(()=>{if(armed===id){armed=null;renderSet()}},4000);return}
+  armed=null;const logs=[...S.logs.values()].filter(l=>l.goal===id);
+  const ref=db.doc('goals/'+id);await w(ref.path,()=>ref.delete());
+  for(const l of logs){const r=db.doc('logs/'+l.id);await w(r.path,()=>r.delete())}
+  toast('削除しました')});
+
+/* ---- render all ---- */
+function renderAll(){renderMine();renderBoard();renderRank();renderSet();if(S.open)renderSheet()}
+renderAll();
+
+/* ---- who am I ---- */
+const LS='gaman.me';
+try{S.me=localStorage.getItem(LS)}catch(e){}
+const setMe=id=>{S.me=id;try{localStorage.setItem(LS,id)}catch(e){}closePick();renderAll()};
+function openPick(){if(!db){toast('共有データに接続できていません');return}
+  const ms=[...S.members.entries()].sort((a,b)=>(a[1].created||0)-(b[1].created||0));
+  $('#plist').innerHTML=ms.length?ms.map(([id,m])=>`<button data-m="${esc(id)}"${id===S.me?' class="go"':''}>${esc(m.name)}</button>`).join(''):'<span class="muted">まだ誰も登録していません</span>';
+  $('#pick').style.display='flex';$('#pnew').focus()}
+function closePick(){$('#pick').style.display='none'}
+$('#who').onclick=openPick;$('#pclose').onclick=closePick;
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMe(b.dataset.m)});
+$('#padd').onclick=()=>{const v=$('#pnew').value.trim();if(!v){toast('名前を入れてね');return}
+  if([...S.members.values()].some(m=>m.name===v)){toast('その名前はもうあります。上から選んでね');return}
+  const ref=db.collection('members').doc();w(ref.path,()=>ref.set({name:v,created:Date.now()})).then(()=>{$('#pnew').value='';setMe(ref.id)})};
+$('#pnew').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('#padd').click()});
+
+/* ---- connect ---- */
+(()=>{
+  if(typeof firebase==='undefined'){note('Firebaseを読み込めませんでした。ネット接続を確認してね。');return}
+  if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.projectId){note('まだFirebaseの設定が入っていません。ファイル内の FIREBASE_CONFIG に設定を貼ってね。');return}
+  try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){note('Firebaseの設定が正しくないようです。');return}
+  let loaded=false,first=true;const timer=setTimeout(()=>{if(!loaded)note('データにまだ接続できません。通信状況を確認してね。')},10000);
+  const sub=(col,fn)=>db.collection(col).onSnapshot({includeMetadataChanges:false},s=>{fn(s);if(!s.metadata.fromCache&&!loaded){loaded=true;clearTimeout(timer);note('')}
+    renderAll();if(col==='members'&&first&&!s.metadata.fromCache){first=false;if(!S.me||!S.members.has(S.me))openPick()}},
+    e=>{clearTimeout(timer);note('データの読み込みに失敗しました（'+(e&&e.code||'error')+'）。Firebaseのルールを確認してね。')});
+  sub('goals',s=>{S.goals=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]))});
+  sub('logs',s=>{S.logs=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]))});
+  sub('members',s=>{S.members=new Map(s.docs.map(d=>[d.id,d.data()]))});
+  sub('comments',s=>{const m=new Map();s.docs.forEach(d=>{const c={...d.data(),id:d.id};if(!m.has(c.key))m.set(c.key,[]);m.get(c.key).push(c)});S.cms=m});
+})();
+
+/* keep "today" fresh past midnight */
+setInterval(()=>{const t=today();if($('#dpick').max!==t)renderAll()},60000);
+}
+</script>
+</body>
+</html>
